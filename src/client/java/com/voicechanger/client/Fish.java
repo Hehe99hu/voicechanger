@@ -29,11 +29,12 @@ final class Fish {
         for (short s : in) sum += (double) s * s;
         // Don't record while the new voice is playing (avoids loops that burn credits)
         if (!ready.isEmpty()) return ready.poll();
-        boolean talking = Math.sqrt(sum / in.length) > 900;
+        boolean talking = Math.sqrt(sum / in.length) > 250;
         long now = System.currentTimeMillis();
         boolean gap = now - last > 600;
         last = now;
         if (gap && heard.size() > 0) flush();
+        if (talking && heard.size() == 0) say("Fish: listening...");
         if (talking || heard.size() > 0) {
             ByteBuffer b = ByteBuffer.allocate(in.length * 2).order(ByteOrder.LITTLE_ENDIAN);
             for (short s : in) b.putShort(s);
@@ -54,7 +55,8 @@ final class Fish {
         byte[] pcm = heard.toByteArray();
         heard.reset();
         quiet = 0;
-        if (pcm.length < 96000) return; // under one second, probably noise
+        if (pcm.length < 48000) return; // under half a second
+        say("Fish: converting...");
         WORKER.submit(() -> {
             try { convert(pcm); }
             catch (Exception e) { say("Fish Audio error: " + e.getMessage()); }

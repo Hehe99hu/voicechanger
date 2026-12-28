@@ -12,16 +12,18 @@ import net.minecraft.server.dialog.*;
 import net.minecraft.server.dialog.action.CustomAll;
 import net.minecraft.server.dialog.body.DialogBody;
 import net.minecraft.server.dialog.body.PlainMessage;
+import net.minecraft.server.dialog.input.NumberRangeInput;
 import net.minecraft.server.dialog.input.TextInput;
 
 final class Menus {
     static void main() {
         List<ActionButton> buttons = new ArrayList<>();
-        for (String e : new String[]{"off", "deep", "high", "robot", "radio", "echo", "fish"})
+        for (String e : new String[]{"off", "girl", "egirl", "verity", "woman", "kid", "deep", "giant", "demon", "robot", "alien", "custom", "fish"})
             buttons.add(button((e.equals(Config.effect) ? "> " : "") + e.toUpperCase(Locale.ROOT), e));
         buttons.add(button("Hear myself: " + (Config.hearSelf ? "ON" : "OFF"), "hear"));
         buttons.add(button("Refresh", "back"));
         buttons.add(button("Fish Audio settings", "settings"));
+        buttons.add(button("Customize voice", "sliders"));
         show("Voice Changer", "Current: " + Config.effect + " | Mic frames: " + Config.frames, List.of(), buttons);
     }
 
@@ -30,6 +32,19 @@ final class Menus {
                 new Input("key", new TextInput(250, Component.literal("API key"), true, "", 128, Optional.empty())),
                 new Input("model", new TextInput(250, Component.literal("Model ID"), true, Config.modelId, 64, Optional.empty()))
         ), List.of(button("Save", "save"), button("Back", "back")));
+    }
+
+    private static void sliders() {
+        show("Custom voice", "Pitch = high or low. Tone = small or big voice.", List.of(
+                slider("pitch", "Pitch", Config.pitch, 0.5f, 2.0f),
+                slider("tone", "Tone", Config.tone, 0.7f, 1.4f)
+        ), List.of(button("Use this voice", "apply"), button("Back", "back")));
+    }
+
+    private static Input slider(String key, String label, float value, float min, float max) {
+        float start = Math.max(min, Math.min(max, value));
+        return new Input(key, new NumberRangeInput(250, Component.literal(label), "options.generic_value",
+                new NumberRangeInput.RangeInfo(min, max, Optional.of(start), Optional.of(0.05f))));
     }
 
     private static ActionButton button(String label, String id) {
@@ -71,6 +86,14 @@ final class Menus {
             case "settings" -> settings();
             case "back" -> main();
             case "hear" -> { Config.hearSelf = !Config.hearSelf; main(); }
+            case "sliders" -> sliders();
+            case "apply" -> {
+                Config.pitch = values.getFloatOr("pitch", Config.pitch);
+                Config.tone = values.getFloatOr("tone", Config.tone);
+                Config.effect = "custom";
+                Config.save();
+                main();
+            }
             case "close" -> Minecraft.getInstance().setScreen(null);
             case "save" -> {
                 String key = values.getStringOr("key", "").trim();
