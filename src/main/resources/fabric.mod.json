@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "id": "voiceechangerr",
+  "version": "${version}",
+  "name": "voiceechangerr",
+  "description": "Voice effects and Fish Audio voices for Simple Voice Chat",
+  "authors": [
+    "Me!"
+  ],
+  "contact": {
+    "homepage": "https://fabricmc.net/",
+    "sources": "https://github.com/FabricMC/fabric-example-mod"
+  },
+  "license": "CC0-1.0",
+  "icon": "assets/voiceechangerr/icon.png",
+  "environment": "client",
+  "entrypoints": {
+    "main": [
+      "com.voicechanger.Voiceechangerr"
+    ],
+    "client": [
+      "com.voicechanger.client.VoiceechangerrClient"
+    ],
+    "voicechat": [
+      "com.voicechanger.client.VoicePlugin"
+    ]
+  },
+  "mixins": [
+    "voiceechangerr.mixins.json",
+    {
+      "config": "voiceechangerr.client.mixins.json",
+      "environment": "client"
+    }
+  ],
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "~26.1.2",
+    "java": ">=25",
+    "fabric-api": "*",
+    "voicechat": "*"
+  }
+}
