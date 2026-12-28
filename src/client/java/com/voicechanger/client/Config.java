@@ -9,6 +9,9 @@ public final class Config {
     private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("voiceechangerr.properties");
     public static volatile String effect = "off", apiKey = "", modelId = "";
 
+    public static volatile boolean hearSelf;
+    static volatile int frames;
+
     static void load() {
         if (!Files.exists(FILE)) return;
         Properties p = new Properties();

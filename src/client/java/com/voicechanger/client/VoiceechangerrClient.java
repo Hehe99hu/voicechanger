@@ -18,6 +18,7 @@ public class VoiceechangerrClient implements ClientModInitializer {
                 })));
         // Open next tick, after the chat screen has closed
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
+            Fish.tick();
             if (open) { open = false; Menus.main(); }
         });
     }

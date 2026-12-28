@@ -19,8 +19,10 @@ final class Menus {
         List<ActionButton> buttons = new ArrayList<>();
         for (String e : new String[]{"off", "deep", "high", "robot", "radio", "echo", "fish"})
             buttons.add(button((e.equals(Config.effect) ? "> " : "") + e.toUpperCase(Locale.ROOT), e));
+        buttons.add(button("Hear myself: " + (Config.hearSelf ? "ON" : "OFF"), "hear"));
+        buttons.add(button("Refresh", "back"));
         buttons.add(button("Fish Audio settings", "settings"));
-        show("Voice Changer", "Current: " + Config.effect, List.of(), buttons);
+        show("Voice Changer", "Current: " + Config.effect + " | Mic frames: " + Config.frames, List.of(), buttons);
     }
 
     private static void settings() {
@@ -68,6 +70,7 @@ final class Menus {
         switch (id) {
             case "settings" -> settings();
             case "back" -> main();
+            case "hear" -> { Config.hearSelf = !Config.hearSelf; main(); }
             case "close" -> Minecraft.getInstance().setScreen(null);
             case "save" -> {
                 String key = values.getStringOr("key", "").trim();

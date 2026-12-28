@@ -27,7 +27,9 @@ final class Fish {
     static synchronized short[] process(short[] in) {
         double sum = 0;
         for (short s : in) sum += (double) s * s;
-        boolean talking = Math.sqrt(sum / in.length) > 500;
+        // Don't record while the new voice is playing (avoids loops that burn credits)
+        if (!ready.isEmpty()) return ready.poll();
+        boolean talking = Math.sqrt(sum / in.length) > 900;
         long now = System.currentTimeMillis();
         boolean gap = now - last > 600;
         last = now;
@@ -43,11 +45,16 @@ final class Fish {
         return next != null ? next : new short[in.length];
     }
 
+    /** Sends the sentence if push-to-talk was released. */
+    static synchronized void tick() {
+        if (heard.size() > 0 && System.currentTimeMillis() - last > 600) flush();
+    }
+
     private static void flush() {
         byte[] pcm = heard.toByteArray();
         heard.reset();
         quiet = 0;
-        if (pcm.length < 48000) return; // under half a second
+        if (pcm.length < 96000) return; // under one second, probably noise
         WORKER.submit(() -> {
             try { convert(pcm); }
             catch (Exception e) { say("Fish Audio error: " + e.getMessage()); }
@@ -73,6 +80,7 @@ final class Fish {
         String text = JsonParser.parseString(new String(reply, StandardCharsets.UTF_8))
                 .getAsJsonObject().get("text").getAsString();
         if (text.isBlank()) return;
+        say("Fish heard: " + text);
 
         JsonObject tts = new JsonObject();
         tts.addProperty("text", text);
